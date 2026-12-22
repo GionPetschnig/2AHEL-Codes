@@ -1,8 +1,32 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int (*Alle_Kontakte)[3][100] = NULL;
+int (*Alle_Kontakte)[3][76] = NULL;
 
+int strcmp(const char gesuchter_name[],const char gespeicherter_name[])
+{
+    int i = 0;
+    while(gesuchter_name[i] == gespeicherter_name[i] && gespeicherter_name[i] != '\0')
+    {
+        i++;
+    }
+    return (unsigned char)gespeicherter_name[i] - (unsigned char)gesuchter_name[i];
+}
+int Kontakte_Sucher(free_Space)
+{
+    char name[76];
+    scanf("\nSuche bei namen: Eingabe = %75s",name);
+    for(int i = 0;i < free_Space,i++)
+    {
+        if(strcmp(Alle_Kontakte[i][0], name) == 0)
+        {
+            printf("----------%d----------",i);
+            printf("\n%s\n",Alle_Kontakte[i][0]);
+            printf("%s\n",Alle_Kontakte[i][1]);
+            printf("%s\n\n",Alle_Kontakte[i][2]);
+        }
+    }
+}
 int menu()
 {
     for(int aktiv = 1;aktiv == 1;aktiv++) 
@@ -27,16 +51,16 @@ int menu()
 }
 int create(free_Space)
 {
-    if(free_Space > 10)
+    if(free_Space >= 10)
     {
         return -1;
     }
-    printf("Name: \n");
-    scanf("%s",Alle_Kontakte[free_Space][0]);
-    printf("Nachname: \n");
-    scanf("%s",Alle_Kontakte[free_Space][1]);
-    printf("E-mail: \n");
-    scanf("%s",Alle_Kontakte[free_Space][2]);
+    printf("\nName: ");
+    scanf("%75s",Alle_Kontakte[free_Space][0]);
+    printf("\nNachname: ");
+    scanf("%75s",Alle_Kontakte[free_Space][1]);
+    printf("\nE-mail: ");
+    scanf("%75s",Alle_Kontakte[free_Space][2]);
     return free_Space + 1;
 }
 void see_all_kontakts(free_Space)
@@ -45,17 +69,37 @@ void see_all_kontakts(free_Space)
     {
         for(int i = 0;free_Space - 1 >= i;i++)
         {
-            printf("----------%d----------\0",free_Space);
-            printf("%s\n",Alle_Kontakte[i][0]);
+            printf("----------%d----------\0",i);
+            printf("\n%s\n",Alle_Kontakte[i][0]);
             printf("%s\n",Alle_Kontakte[i][1]);
-            printf("%s\n\n",Alle_Kontakte[i][1]);
+            printf("%s\n\n",Alle_Kontakte[i][2]);
         }
+        
+        int input;
+        printf("\n(1)Suche bei name");
+        printf("\n(5)Beenden\n");
+        for(int aktiv = 0;aktiv == 0;)
+        {
+            scanf("\rEingabe: %d",&input);
+            
+            if(input == 5)
+            {
+                aktiv = 1;
+            }
+            if(input == 1)
+            {
+               
+            }
+        }
+        
+
+
     }
     
 }
 int main() 
 {   
-    Alle_Kontakte = malloc(sizeof(int[10][3][100]));
+    Alle_Kontakte = malloc(sizeof(int[10][3][76]));
     int aktiv = 1;
     int free_Space = 0;
     
