@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 int (*Alle_Kontakte)[3][100] = NULL;
 
@@ -8,7 +9,7 @@ int menu()
     {   printf("Digitales Adressbuch\n");
         printf("(1) Kontakt anlegen\n");
         printf("(2) Kontakt bearbeiten\n");
-        printf("(3) Kontakt bearbeiten\n");
+        printf("(3) Alle Kontakte anschauen\n");
         printf("(5) Beenden\n");
         
         int answer;
@@ -30,22 +31,27 @@ int create(free_Space)
     {
         return -1;
     }
-    printf("Name: \0");
+    printf("Name: \n");
     scanf("%s",Alle_Kontakte[free_Space][0]);
-    printf("Nachname: \0");
+    printf("Nachname: \n");
     scanf("%s",Alle_Kontakte[free_Space][1]);
-    printf("E-mail: \0");
+    printf("E-mail: \n");
     scanf("%s",Alle_Kontakte[free_Space][2]);
     return free_Space + 1;
 }
 void see_all_kontakts(free_Space)
 {
-    for(int i = 0;free_Space - 1 >= i;i++)
+    if (free_Space > 0)
     {
-        printf("%c\0",Alle_Kontakte[i][0])
-        printf("%c\0",Alle_Kontakte[i][1])
-        printf("%c\0",Alle_Kontakte[i][1])
+        for(int i = 0;free_Space - 1 >= i;i++)
+        {
+            printf("----------%d----------\0",free_Space);
+            printf("%s\n",Alle_Kontakte[i][0]);
+            printf("%s\n",Alle_Kontakte[i][1]);
+            printf("%s\n\n",Alle_Kontakte[i][1]);
+        }
     }
+    
 }
 int main() 
 {   
@@ -56,20 +62,19 @@ int main()
     while(aktiv == 1)
     {
         int answer = menu();
-
+        if(answer == 5)
+        {
+            break;
+        }
         if(answer == 1)
         {
             free_Space = create(free_Space);
             
 
         }
-        if(answer == 5)
-        {
-            aktiv -= 100;
-        }
         if(answer == 3)
         {
-
+            see_all_kontakts(free_Space);
         }
     }
     free(Alle_Kontakte);
