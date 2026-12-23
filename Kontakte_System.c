@@ -32,6 +32,17 @@ int Gstrcmp(const char gesuchter_name[],int e,int gesucht)
 }
 
 
+void config_clean_names(char str[])
+{
+    if (str[0] >= 'a' && str[0] <= 'z')
+    {
+        str[0] -= 32;
+    }
+    for (int i = 1; str[i] != '\0'; i++)
+    {
+        str[i] = make_it_small(str[i]);
+    }
+}
 void search_for_contact(int free_Space,int gesucht)
 {
     char name[76];
@@ -63,6 +74,7 @@ int menu()
         printf("(5) Beenden\n");
         
         int answer;
+        printf("\nEingabe: ");
         scanf("%d",&answer);
         clear_buffer();
         if(answer == 1 || answer == 2 || answer == 3 || answer == 4 || answer == 5)
@@ -110,39 +122,56 @@ int create(int free_Space, int answer)
     }
 
     const char *felder[3] = {"Name", "Nachname", "E-mail"};
-    printf("\n(0 = Abbrechen)(1 = Skippen)\n");
+    printf("\n(0 = Abbrechen)(1 = Skippen)");
+    if(answer == 1)
+    {
+        printf("(2 = Entfernen)");
+    }
+        
     char empty[] = "Nicht_belegt";
-
+    
     for (int f = 0; f < 3; f++)
     {
         char eingabe[76];
-        printf("%s: ", felder[f]);
+        printf("\n%s %s: ", felder[f], answer == 1 ? all_contacts[free_Space][f] : "");
         scanf("%75s", eingabe);
         clear_buffer();
 
-        if (eingabe[0] == '0' && !eingabe[1])
+        if(f < 2) 
         {
-            printf("\nAbgebrochen!\n\n");
-            return safer;
+            config_clean_names(eingabe);
         }
-
         if (eingabe[0] == '1' && !eingabe[1])
         {
             if (answer == 0)
             {
                 int i;
                 for (i = 0; empty[i] != '\0'; i++)
+                {
                     all_contacts[free_Space][f][i] = empty[i];
+                }
                 all_contacts[free_Space][f][i] = '\0';
             }
+        }
+        else if (answer == 1 && eingabe[0] == '2' && !eingabe[1])
+        {
+            int i;
+            for (i = 0; empty[i] != '\0'; i++)
+            {
+                all_contacts[free_Space][f][i] = empty[i];
+            }
+            all_contacts[free_Space][f][i] = '\0';
         }
         else
         {
             int i;
             for (i = 0; eingabe[i] != '\0'; i++)
+            {
                 all_contacts[free_Space][f][i] = eingabe[i];
+            }
             all_contacts[free_Space][f][i] = '\0';
         }
+
     }
 
     if (answer == 0)
@@ -160,9 +189,9 @@ void see_all_contacts(int free_Space)
         for(int i = 0;free_Space - 1 >= i;i++)
         {
             printf("----------%d----------\n",i);
-            printf("\n%s\n",all_contacts[i][0]);
-            printf("%s\n",all_contacts[i][1]);
-            printf("%s\n\n",all_contacts[i][2]);
+            printf("\nName: %s\n",all_contacts[i][0]);
+            printf("Nachname: %s:\n",all_contacts[i][1]);
+            printf("E-mail: %s\n\n",all_contacts[i][2]);
         }
         
         int input;
