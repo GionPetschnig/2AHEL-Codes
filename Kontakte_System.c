@@ -3,11 +3,13 @@
 
 char (*all_contacts)[3][76] = NULL;
 
-void clear_buffer() // Von Ai gemacht für mehr Sicherheit(verstehe es noch nicht wie es genau funktioniert)
+void clear_buffer() // Von Ai gemacht für mehr Sicherheit(verstehe es noch nicht wie es genau funktioniert das mit EOF
 {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
+
+
 char make_it_small(char make_it_small)
 {
     if(make_it_small <= 'Z' && make_it_small >= 'A')
@@ -43,6 +45,8 @@ void config_clean_names(char str[])
         str[i] = make_it_small(str[i]);
     }
 }
+
+
 void search_for_contact(int free_Space,int gesucht)
 {
     char name[76];
@@ -66,7 +70,7 @@ int menu()
 {
     while(1) 
     {   
-        printf("Digitales Adressbuch\n");
+        printf("\nDigitales Adressbuch\n");
         printf("(1) Kontakt anlegen\n");
         printf("(2) Kontakt bearbeiten\n");
         printf("(3) Alle Kontakte anschauen\n");
@@ -77,6 +81,7 @@ int menu()
         printf("\nEingabe: ");
         scanf("%d",&answer);
         clear_buffer();
+
         if(answer == 1 || answer == 2 || answer == 3 || answer == 4 || answer == 5)
         {
              return answer;
@@ -122,10 +127,10 @@ int create(int free_Space, int answer)
     }
 
     const char *felder[3] = {"Name", "Nachname", "E-mail"};
-    printf("\n(0 = Abbrechen)(1 = Skippen)");
+    printf("\n(0 = Abbrechen)(1 = Skippen)(2 = Return)");
     if(answer == 1)
     {
-        printf("(2 = Entfernen)");
+        printf("(3 = Entfernen)");
     }
         
     char empty[] = "Nicht_belegt";
@@ -141,7 +146,11 @@ int create(int free_Space, int answer)
         {
             config_clean_names(eingabe);
         }
-        if (eingabe[0] == '1' && !eingabe[1])
+        if(eingabe[0] == '0' && !eingabe[1])
+        {
+            return safer;
+        }
+        else if (eingabe[0] == '1' && !eingabe[1])
         {
             if (answer == 0)
             {
@@ -153,7 +162,15 @@ int create(int free_Space, int answer)
                 all_contacts[free_Space][f][i] = '\0';
             }
         }
-        else if (answer == 1 && eingabe[0] == '2' && !eingabe[1])
+        else if(eingabe[0] == '2' && !eingabe[1])
+        {
+            f -= 2;
+            if(f <= -2)
+            {
+                return safer;
+            }
+        }
+        else if (answer == 1 && eingabe[0] == '3' && !eingabe[1])
         {
             int i;
             for (i = 0; empty[i] != '\0'; i++)
@@ -171,9 +188,7 @@ int create(int free_Space, int answer)
             }
             all_contacts[free_Space][f][i] = '\0';
         }
-
     }
-
     if (answer == 0)
     {
         return safer + 1;
@@ -184,6 +199,7 @@ int create(int free_Space, int answer)
 
 void see_all_contacts(int free_Space)
 {
+    printf("Du hast %d %s!\n",free_Space,(free_Space == 1) ? "Kontakt" : "Kontakte");
     if (free_Space > 0)
     {
         for(int i = 0;free_Space - 1 >= i;i++)
@@ -206,6 +222,7 @@ void see_all_contacts(int free_Space)
             printf("\nEingabe: ");
             scanf("%d",&input);
             clear_buffer();
+            
             
             if(input == 5)
             {
