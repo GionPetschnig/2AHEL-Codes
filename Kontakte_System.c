@@ -252,10 +252,9 @@ void see_all_contacts(int free_Space)
 int main() 
 {   
     all_contacts = malloc(sizeof(char[11][3][76]));
-    int aktiv = 1;
     int free_Space = 0;
     
-    while(aktiv == 1)
+    while(1)
     {
         int answer = menu();
         if(answer == 5)
