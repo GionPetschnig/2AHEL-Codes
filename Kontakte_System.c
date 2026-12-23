@@ -1,86 +1,182 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int (*Alle_Kontakte)[3][76] = NULL;
+char (*all_contacts)[3][76] = NULL;
 
-int strcmp(const char gesuchter_name[],const char gespeicherter_name[])
+void clear_buffer() // Von Ai gemacht für mehr Sicherheit(verstehe es noch nicht wie es genau funktioniert)
+{
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+char make_it_small(char make_it_small)
+{
+    if(make_it_small <= 'Z' && make_it_small >= 'A')
+    {
+        return make_it_small + 32;
+    }
+    else 
+    {
+        return make_it_small;
+    }
+}
+
+
+int Gstrcmp(const char gesuchter_name[],int e,int gesucht)
 {
     int i = 0;
-    while(gesuchter_name[i] == gespeicherter_name[i] && gespeicherter_name[i] != '\0')
+    while(make_it_small(gesuchter_name[i]) == make_it_small(all_contacts[e][gesucht][i]) && make_it_small(all_contacts[e][gesucht][i]) != '\0')
     {
         i++;
     }
-    return (unsigned char)gespeicherter_name[i] - (unsigned char)gesuchter_name[i];
+    return make_it_small((unsigned char)all_contacts[e][gesucht][i]) - make_it_small((unsigned char)gesuchter_name[i]);
 }
-int Kontakte_Sucher(free_Space)
+
+
+void search_for_contact(int free_Space,int gesucht)
 {
     char name[76];
-    scanf("\nSuche bei namen: Eingabe = %75s",name);
-    for(int i = 0;i < free_Space,i++)
+    printf("\nSuche: ");
+    scanf("%75s",name);
+    clear_buffer();
+    for(int i = 0;i < free_Space;i++)
     {
-        if(strcmp(Alle_Kontakte[i][0], name) == 0)
+        if(Gstrcmp(name,i,gesucht) == 0)
         {
             printf("----------%d----------",i);
-            printf("\n%s\n",Alle_Kontakte[i][0]);
-            printf("%s\n",Alle_Kontakte[i][1]);
-            printf("%s\n\n",Alle_Kontakte[i][2]);
+            printf("\n%s\n",all_contacts[i][0]);
+            printf("%s\n",all_contacts[i][1]);
+            printf("%s\n\n",all_contacts[i][2]);
         }
     }
 }
+
+
 int menu()
 {
-    for(int aktiv = 1;aktiv == 1;aktiv++) 
-    {   printf("Digitales Adressbuch\n");
+    while(1) 
+    {   
+        printf("Digitales Adressbuch\n");
         printf("(1) Kontakt anlegen\n");
         printf("(2) Kontakt bearbeiten\n");
         printf("(3) Alle Kontakte anschauen\n");
+        printf("(4) Kontakt entfernen\n");
         printf("(5) Beenden\n");
         
         int answer;
         scanf("%d",&answer);
+        clear_buffer();
         if(answer == 1 || answer == 2 || answer == 3 || answer == 4 || answer == 5)
         {
              return answer;
         }
         else
         {
-            aktiv = aktiv - 1;
-            printf("Anforderung nicht belegt!\n");
+        printf("Anforderung nicht belegt!\n");
         }  
     }
 }
-int create(free_Space)
+
+
+int create(int free_Space, int answer)
 {
-    if(free_Space >= 10)
+    answer -= 1;
+    const char *modus[2] = {"Anlegen", "Bearbeiten"};
+    int safer = free_Space;
+
+    if (answer == 0 && free_Space >= 11)
     {
-        return -1;
+        printf("\nSpeicher voll!\n");
+        return safer;
     }
-    printf("\nName: ");
-    scanf("%75s",Alle_Kontakte[free_Space][0]);
-    printf("\nNachname: ");
-    scanf("%75s",Alle_Kontakte[free_Space][1]);
-    printf("\nE-mail: ");
-    scanf("%75s",Alle_Kontakte[free_Space][2]);
-    return free_Space + 1;
+
+    printf("\n%s", modus[answer]);
+
+    if (answer == 1)
+    {
+        if (safer == 0)
+        {
+            printf("\nNoch keine Kontakte vorhanden!\n\n");
+            return safer;
+        }
+        printf("\nGib die Zahl des Kontaktes an, welchen du bearbeiten willst (0 bis %d): ", safer - 1);
+        scanf("%d", &free_Space);
+        clear_buffer();
+
+        if (free_Space < 0 || free_Space >= safer)
+        {
+            printf("\nKontakt existiert nicht!\n\n");
+            return safer;
+        }
+    }
+
+    const char *felder[3] = {"Name", "Nachname", "E-mail"};
+    printf("\n(0 = Abbrechen)(1 = Skippen)\n");
+    char empty[] = "Nicht_belegt";
+
+    for (int f = 0; f < 3; f++)
+    {
+        char eingabe[76];
+        printf("%s: ", felder[f]);
+        scanf("%75s", eingabe);
+        clear_buffer();
+
+        if (eingabe[0] == '0' && !eingabe[1])
+        {
+            printf("\nAbgebrochen!\n\n");
+            return safer;
+        }
+
+        if (eingabe[0] == '1' && !eingabe[1])
+        {
+            if (answer == 0)
+            {
+                int i;
+                for (i = 0; empty[i] != '\0'; i++)
+                    all_contacts[free_Space][f][i] = empty[i];
+                all_contacts[free_Space][f][i] = '\0';
+            }
+        }
+        else
+        {
+            int i;
+            for (i = 0; eingabe[i] != '\0'; i++)
+                all_contacts[free_Space][f][i] = eingabe[i];
+            all_contacts[free_Space][f][i] = '\0';
+        }
+    }
+
+    if (answer == 0)
+    {
+        return safer + 1;
+    }
+    return safer;
 }
-void see_all_kontakts(free_Space)
+
+
+void see_all_contacts(int free_Space)
 {
     if (free_Space > 0)
     {
         for(int i = 0;free_Space - 1 >= i;i++)
         {
-            printf("----------%d----------\0",i);
-            printf("\n%s\n",Alle_Kontakte[i][0]);
-            printf("%s\n",Alle_Kontakte[i][1]);
-            printf("%s\n\n",Alle_Kontakte[i][2]);
+            printf("----------%d----------\n",i);
+            printf("\n%s\n",all_contacts[i][0]);
+            printf("%s\n",all_contacts[i][1]);
+            printf("%s\n\n",all_contacts[i][2]);
         }
         
         int input;
-        printf("\n(1)Suche bei name");
-        printf("\n(5)Beenden\n");
+        int gesucht;
+        printf("\n(1) Suche bei name");
+        printf("\n(2) Suche bei nachname");
+        printf("\n(3) Suche bei E-mail");
+        printf("\n(5) Beenden\n");
+        
         for(int aktiv = 0;aktiv == 0;)
         {
-            scanf("\rEingabe: %d",&input);
+            printf("\nEingabe: ");
+            scanf("%d",&input);
+            clear_buffer();
             
             if(input == 5)
             {
@@ -88,18 +184,28 @@ void see_all_kontakts(free_Space)
             }
             if(input == 1)
             {
-               
+                gesucht = 0;
+                search_for_contact(free_Space,gesucht);
+            }
+            if(input == 2)
+            {
+                gesucht = 1;
+                search_for_contact(free_Space,gesucht);
+            }
+            if(input == 3)
+            {
+                gesucht = 2;
+                search_for_contact(free_Space,gesucht);
             }
         }
-        
-
-
     }
     
 }
+
+
 int main() 
 {   
-    Alle_Kontakte = malloc(sizeof(int[10][3][76]));
+    all_contacts = malloc(sizeof(char[11][3][76]));
     int aktiv = 1;
     int free_Space = 0;
     
@@ -110,18 +216,20 @@ int main()
         {
             break;
         }
-        if(answer == 1)
+        if(answer == 1 )
         {
-            free_Space = create(free_Space);
-            
-
+            free_Space = create(free_Space,answer);
+        }
+        if(answer == 2)
+        {
+            free_Space = create(free_Space,answer);
         }
         if(answer == 3)
         {
-            see_all_kontakts(free_Space);
+            see_all_contacts(free_Space);
         }
     }
-    free(Alle_Kontakte);
+    free(all_contacts);
     
     return 0;
 }
